@@ -41,10 +41,18 @@ def softmax_loss_naive(W, X, y, reg):
         loss -= logp[y[i]]  # negative log probability is the loss
 
         # ### START CODE HERE ###
+        label = y[i]
+        for j in range(num_classes):
+            if j == label:
+                dW[:, j] += X[i].T *(p[label] - 1)
+            else:
+                dW[:, j] += X[i].T* p[j]
         # ### END CODE HERE ###
+
 
     # normalized hinge loss plus regularization
     loss = loss / num_train + reg * np.sum(W * W)
+    dW = dW / num_train + 2 * reg * W
 
     #############################################################################
     # TODO:                                                                     #
@@ -76,6 +84,15 @@ def softmax_loss_vectorized(W, X, y, reg):
     # result in loss.                                                           #
     #############################################################################
     # ### START CODE HERE ###
+    num_train = X.shape[0]
+    scores = np.matmul(X, W)
+    scores -= np.max(scores, axis=1, keepdims=True)
+    scores_exp = np.exp(scores)
+    sum = np.sum(scores_exp, axis=1, keepdims=True)
+    probs = scores_exp / sum 
+    log_probs = -np.log(probs)
+    selected_loss = log_probs[np.arange(num_train), y]
+    loss = np.sum(selected_loss) / num_train + reg * np.sum(W * W)
     # ### END CODE HERE ###
 
     #############################################################################
@@ -88,6 +105,11 @@ def softmax_loss_vectorized(W, X, y, reg):
     # loss.                                                                     #
     #############################################################################
     # ### START CODE HERE ###
+
+    #probs is the matrix of shape (N, C) where each entry is the probability of class j for example i
+    index = y.reshape(num_train, 1)
+    probs[np.arange(num_train), y] -= 1  # subtract 1 for the correct class probabilities
+    dW = np.matmul(X.T, probs) / num_train + 2 * reg * W
     # ### END CODE HERE ###
 
     return loss, dW

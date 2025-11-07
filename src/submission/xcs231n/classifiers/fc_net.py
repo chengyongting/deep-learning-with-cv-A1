@@ -55,6 +55,10 @@ class TwoLayerNet(object):
         # weights and biases using the keys 'W2' and 'b2'.                         #
         ############################################################################
         # ### START CODE HERE ###
+        self.params['W1'] = np.random.normal(0.0, weight_scale, (input_dim, hidden_dim))
+        self.params['b1'] = np.zeros(hidden_dim)
+        self.params['W2'] = np.random.normal(0.0, weight_scale, (hidden_dim, num_classes))
+        self.params['b2'] = np.zeros(num_classes) 
         # ### END CODE HERE ###
         ############################################################################
         #                             END OF YOUR CODE                             #
@@ -85,6 +89,10 @@ class TwoLayerNet(object):
         # class scores for X and storing them in the scores variable.              #
         ############################################################################
         # ### START CODE HERE ###
+        W1, b1 = self.params['W1'], self.params['b1']
+        W2, b2 = self.params['W2'], self.params['b2']
+        a1, cache1 = affine_relu_forward(X, W1, b1)
+        scores, cache2 = affine_forward(a1, W2, b2)
         # ### END CODE HERE ###
         ############################################################################
         #                             END OF YOUR CODE                             #
@@ -106,6 +114,16 @@ class TwoLayerNet(object):
         # of 0.5 to simplify the expression for the gradient.                      #
         ############################################################################
         # ### START CODE HERE ###
+        loss, dLoss = softmax_loss(scores, y)
+        loss += 0.5 * self.reg * (np.sum(W1 * W1) + np.sum(W2 * W2))
+        dX2, dW2, db2 = affine_backward(dLoss, cache2)
+        dX1, dW1, db1 = affine_relu_backward(dX2, cache1)
+        dW2 += self.reg * W2
+        dW1 += self.reg * W1
+        grads['W2'] = dW2
+        grads['b2'] = db2
+        grads['W1'] = dW1
+        grads['b1'] = db1
         # ### END CODE HERE ###
         ############################################################################
         #                             END OF YOUR CODE                             #
@@ -200,6 +218,21 @@ class FullyConnectedNet(object):
         # parameters should be initialized to zeros.                               #
         ############################################################################
         # ### START CODE HERE ###
+        # self.params['W1'] = np.random.normal(0.0, weight_scale, (input_dim, hidden_dims[0]))
+        # self.params['b1'] = np.zeros(hidden_dims[0])
+        self.hidden_dims = hidden_dims
+        num_hidden = len(hidden_dims)
+        for i in range(num_hidden):
+            if i == 0:
+                self.params['W1'] = np.random.normal(0.0, weight_scale, (input_dim, hidden_dims[0]))
+                self.params['b1'] = np.zeros(hidden_dims[0])
+            else:
+                self.params['W'+str(i+1)] = np.random.normal(0.0, weight_scale, (hidden_dims[i-1], hidden_dims[i]))
+                self.params['b'+str(i+1)] = np.zeros(hidden_dims[i])
+            
+        self.params['W'+str(num_hidden+1)] = np.random.normal(0.0, weight_scale, (hidden_dims[-1], num_classes))
+        self.params['b'+str(num_hidden+1)] = np.zeros(num_classes)
+
         # ### END CODE HERE ###
         ############################################################################
         #                             END OF YOUR CODE                             #
@@ -271,6 +304,11 @@ class FullyConnectedNet(object):
         # layer, etc.                                                              #
         ############################################################################
         # ### START CODE HERE ###
+        num_hidden = len(self.hidden_dims) 
+        cache = {}
+        for i in range(num_hidden):
+            X, cache['cache'+str(i+1)] = affine_relu_forward(X, self.params['W'+str(i+1)], self.params['b'+str(i+1)])
+        scores, cache_last_layer = affine_forward(X, self.params['W'+str(num_hidden+1)], self.params['b'+str(num_hidden+1)])
         # ### END CODE HERE ###
         ############################################################################
         #                             END OF YOUR CODE                             #
@@ -295,6 +333,21 @@ class FullyConnectedNet(object):
         # of 0.5 to simplify the expression for the gradient.                      #
         ############################################################################
         # ### START CODE HERE ###
+        loss, dLoss = softmax_loss(scores, y)
+        # Add regularization to the loss -  all weights 
+        for i in range(self.num_layers):
+            W = self.params['W'+str(i+1)]
+            loss += 0.5 * self.reg * np.sum(W * W)
+        # Backpropagation
+        dX, dW, db = affine_backward(dLoss, cache_last_layer)
+        dW += self.reg * self.params['W'+str(num_hidden+1)]
+        grads['W'+str(num_hidden+1)] = dW
+        grads['b'+str(num_hidden+1)] = db
+        for i in range(num_hidden - 1, -1, -1):
+            dX, dW, db = affine_relu_backward(dX, cache['cache'+str(i+1)])
+            dW += self.reg * self.params['W'+str(i+1)]
+            grads['W'+str(i+1)] = dW
+            grads['b'+str(i+1)] = db
         # ### END CODE HERE ###
         ############################################################################
         #                             END OF YOUR CODE                             #

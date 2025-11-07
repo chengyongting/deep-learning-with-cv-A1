@@ -68,6 +68,9 @@ def sgd_momentum(w, dw, config=None):
     # the next_w variable. You should also use and update the velocity v.     #
     ###########################################################################
     # ### START CODE HERE ###
+    mu = config['momentum']
+    v = mu * v - config['learning_rate'] * dw
+    next_w = w + v
     # ### END CODE HERE ###
     ###########################################################################
     #                             END OF YOUR CODE                            #
@@ -103,6 +106,10 @@ def rmsprop(w, dw, config=None):
     # config['cache'].                                                        #
     ###########################################################################
     # ### START CODE HERE ###
+    decay_rate = config['decay_rate']
+    cache = decay_rate * config['cache'] + (1 - decay_rate) * (dw ** 2)
+    config['cache'] = cache
+    next_w = w - config['learning_rate'] * dw / (np.sqrt(cache) + config['epsilon'])
     # ### END CODE HERE ###
     ###########################################################################
     #                             END OF YOUR CODE                            #
@@ -145,6 +152,20 @@ def adam(w, dw, config=None):
     # using it in any calculations.                                           #
     ###########################################################################
     # ### START CODE HERE ###
+    config['t'] += 1
+
+    m = config['m']
+    m = config['beta1'] * m + (1 - config['beta1']) * dw 
+    config['m'] = m
+    mt = m / (1 - config['beta1'] ** config['t'])
+   
+    v = config['v']
+    v = config['beta2'] * v + (1 - config['beta2']) * (dw ** 2)
+    config['v'] = v
+    vt = v / (1 - config['beta2'] ** config['t'])
+
+    next_w = w - config['learning_rate'] * mt / (np.sqrt(vt) + config['epsilon'])
+
     # ### END CODE HERE ###
     ###########################################################################
     #                             END OF YOUR CODE                            #

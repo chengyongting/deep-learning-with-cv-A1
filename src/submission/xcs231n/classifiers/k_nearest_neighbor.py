@@ -67,9 +67,10 @@ class KNearestNeighbor(object):
         num_test = X.shape[0]
         num_train = self.X_train.shape[0]
         dists = np.zeros((num_test, num_train))
+        # print("compute_distances_two_loops - x shape:", X.shape)
         for i in range(num_test):
             for j in range(num_train):
-                pass
+                
                 #####################################################################
                 # TODO:                                                             #
                 # Compute the l2 distance between the ith test point and the jth    #
@@ -77,6 +78,7 @@ class KNearestNeighbor(object):
                 # not use a loop over dimension, nor use np.linalg.norm().          #
                 #####################################################################
                 # ### START CODE HERE ###
+                dists[i, j] = np.sqrt(np.sum((X[i] - self.X_train[j]) ** 2))
                 # ### END CODE HERE ###
         return dists
 
@@ -91,7 +93,7 @@ class KNearestNeighbor(object):
         num_train = self.X_train.shape[0]
         dists = np.zeros((num_test, num_train))
         for i in range(num_test):
-            pass
+            
             #######################################################################
             # TODO:                                                               #
             # Compute the l2 distance between the ith test point and all training #
@@ -99,6 +101,7 @@ class KNearestNeighbor(object):
             # Do not use np.linalg.norm().                                        #
             #######################################################################
             # ### START CODE HERE ###
+            dists[i, :] = np.sqrt(np.sum((self.X_train - X[i]) ** 2, axis=1))
             # ### END CODE HERE ###
         return dists
 
@@ -127,6 +130,8 @@ class KNearestNeighbor(object):
         #       Use of the fact that (x - y)**2 = x**2 + y**2 - 2*x*y           #
         #########################################################################
         # ### START CODE HERE ###
+        dists = np.sum(X**2, axis=1).reshape(num_test, 1) + np.sum(self.X_train**2, axis=1).reshape(1, num_train) - 2 * np.matmul(X, self.X_train.T)
+        dists = np.sqrt(dists)
         # ### END CODE HERE ###
         return dists
 
@@ -157,6 +162,7 @@ class KNearestNeighbor(object):
             # Hint: Look up the function numpy.argsort.                             #
             #########################################################################
             # ### START CODE HERE ###
+            closest_y = self.y_train[np.argsort(dists[i])[:k]]
             # ### END CODE HERE ###
             #########################################################################
             # TODO:                                                                 #
@@ -166,6 +172,7 @@ class KNearestNeighbor(object):
             # label.                                                                #
             #########################################################################
             # ### START CODE HERE ###
+            y_pred[i] = np.bincount(closest_y).argmax()
             # ### END CODE HERE ###
 
         return y_pred

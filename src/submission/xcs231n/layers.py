@@ -27,6 +27,8 @@ def affine_forward(x, w, b):
     # will need to reshape the input into rows.                               #
     ###########################################################################
     # ### START CODE HERE ###
+    X = x.reshape(x.shape[0], -1) # (N, D)
+    out = np.matmul(X, w) + b  
     # ### END CODE HERE ###
     ###########################################################################
     #                             END OF YOUR CODE                            #
@@ -57,6 +59,13 @@ def affine_backward(dout, cache):
     # TODO: Implement the affine backward pass.                               #
     ###########################################################################
     # ### START CODE HERE ###
+    N = x.shape[0]
+    X = x.reshape(N, -1)  # (N, D)
+    dX = np.matmul(dout, w.T)
+    dw = np.matmul(X.T, dout)
+    db = np.sum(dout, axis=0).reshape(b.shape)
+    dx = dX.reshape(x.shape)
+
     # ### END CODE HERE ###
     ###########################################################################
     #                             END OF YOUR CODE                            #
@@ -80,6 +89,7 @@ def relu_forward(x):
     # TODO: Implement the ReLU forward pass.                                  #
     ###########################################################################
     # ### START CODE HERE ###
+    out = np.maximum(0, x)
     # ### END CODE HERE ###
     ###########################################################################
     #                             END OF YOUR CODE                            #
@@ -104,6 +114,7 @@ def relu_backward(dout, cache):
     # TODO: Implement the ReLU backward pass.                                 #
     ###########################################################################
     # ### START CODE HERE ###
+    dx = dout * (x > 0)
     # ### END CODE HERE ###
     ###########################################################################
     #                             END OF YOUR CODE                            #
@@ -741,6 +752,16 @@ def softmax_loss(x, y):
     # TODO: Copy over your solution from A1.
     ###########################################################################
     # ### START CODE HERE ###
+    N = x.shape[0]
+    scores = x.copy()
+    scores -= np.max(scores, axis=1, keepdims=True)  # For numerical stability and prevent overflow
+    probs = np.exp(scores) / np.sum(np.exp(scores), axis=1, keepdims=True)
+    loss = -np.log(probs[np.arange(N), y])
+    loss = np.sum(loss) / N 
+
+    probs[np.arange(N), y] -= 1
+    dx = probs / N
+
     # ### END CODE HERE ###
     ###########################################################################
     #                             END OF YOUR CODE                            #
